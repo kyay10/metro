@@ -4,6 +4,7 @@ package dev.zacsweers.metro.compiler.hilt
 
 import dev.zacsweers.metro.compiler.MetroOptions
 import dev.zacsweers.metro.compiler.api.ir.MetroIrContributionExtension
+import dev.zacsweers.metro.compiler.compat.finderForBuiltinsCompat
 import dev.zacsweers.metro.compiler.ir.finderFor
 import dev.zacsweers.metro.compiler.memoize
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
@@ -33,7 +34,7 @@ public class HiltIrContributionExtension(private val pluginContext: IrPluginCont
    */
   private val bridge: Bridge? by memoize {
     val anyHiltClass =
-      pluginContext.finderForBuiltins().findClass(HiltSymbols.InstallIn)?.owner
+      pluginContext.finderForBuiltinsCompat.findClass(HiltSymbols.InstallIn)?.owner
         ?: return@memoize null
     val components = anyHiltClass as? Fir2IrComponents ?: return@memoize null
     val session = components.session

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package dev.zacsweers.metro.compiler.ir
 
+import dev.zacsweers.metro.compiler.compat.finderForSourceCompat
 import org.jetbrains.kotlin.backend.jvm.ir.fileParentOrNull
 import org.jetbrains.kotlin.backend.jvm.ir.getIoFile
 import org.jetbrains.kotlin.backend.jvm.ir.getKtFile
@@ -62,7 +63,7 @@ internal fun linkDeclarationsInCompilation(callingFile: IrFile?, calleeDeclarati
     // Does it have an origin?
     val origin = calleeDeclaration.originClassId()
     if (origin != null) {
-      val finder = context.pluginContext.finderForSource(callingFile)
+      val finder = context.pluginContext.finderForSourceCompat(callingFile)
       val originClass = finder.findClass(origin)?.owner
       if (originClass != null) {
         linkDeclarationsInCompilation(callingFile = callingFile, calleeDeclaration = originClass)

@@ -4,9 +4,12 @@ package dev.zacsweers.metro.compiler
 
 import com.intellij.openapi.util.TextRange
 import org.jetbrains.kotlin.cli.common.fir.SequentialPositionFinder
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithSource
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
+import org.jetbrains.kotlin.diagnostics.Severity
+import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.backend.handlers.assertFileDoesntExist
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
@@ -59,7 +62,7 @@ class MetroFirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandle
     val perFile = testServices.firDiagnosticCollectorService.getFrontendDiagnosticsForModule(info)
     for (part in info.partsForDependsOnModules) {
       for (file in part.module.files) {
-        val firFile = info.mainFirFilesByTestFile[file] ?: continue
+        val firFile = info.mainFirFilesByTestFileCompat[file] ?: continue
         val diagnostics = perFile[firFile].map { it.diagnostic }
         val rendered = renderDiagnosticsAsLineColumn(diagnostics, file) ?: continue
         dumper.builderForModule(module).appendLine(rendered)
@@ -109,7 +112,7 @@ class MetroFirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandle
                 is KtDiagnosticWithSource -> it.textRanges
                 is KtDiagnosticWithoutSource -> listOf(it.firstRange)
               },
-            severity = it.severity.toCompilerMessageSeverity().toString().toLowerCaseAsciiOnly(),
+            severity = it.severity.compilerMessageSeverity.toString().toLowerCaseAsciiOnly(),
             message = it.renderMessage(),
           )
         }
@@ -131,3 +134,7 @@ class MetroFirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandle
       }
   }
 }
+
+expect val FirOutputArtifact.mainFirFilesByTestFileCompat: Map<TestFile, FirFile>
+
+expect val Severity.compilerMessageSeverity: CompilerMessageSeverity

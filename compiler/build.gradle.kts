@@ -3,6 +3,7 @@
 
 import dev.drewhamilton.poko.gradle.PokoFirIdeMode
 import dev.zacsweers.metro.gradle.RequiresIdeSupport
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
 // Bootstrap: add the Metro compiler plugin JAR to the buildscript classpath from Maven Central.
 // Buildscript resolution is NOT subject to project-level composite build dependency substitution,
@@ -28,12 +29,6 @@ plugins {
   // apply false to put metro on the classpath. Conditionally applied below.
   alias(libs.plugins.metro)
 }
-
-tasks.generateTests { enabled = false }
-
-tasks.generateTestsCli { enabled = false }
-
-tasks.generateTestsIde { enabled = false }
 
 metroArtifact {
   artifactId.set("compiler")
@@ -158,6 +153,8 @@ project.afterEvaluate {
 pluginDevKit {
   componentRegistrar = "dev.zacsweers.metro.compiler.MetroComponentRegistrar"
   commandLineProcessor = "dev.zacsweers.metro.compiler.MetroCommandLineProcessor"
+  generateTestsEnabled = false
+  preferredVersionForSharedSourceSetsInIde = KotlinToolingVersion("2.3.21")
 }
 
 dependencies {
@@ -206,6 +203,7 @@ kotlin {
       implementation(libs.anvil.annotations)
     }
   }
+  compilerOptions { optIn.add("org.jetbrains.kotlin.name.ClassIdBasedLocality") }
 }
 
 // Metro's compiler tests are JUnit 4 based: `kotlin.test.Test` maps to JUnit 4 and the shared

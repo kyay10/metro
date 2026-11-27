@@ -11,6 +11,8 @@ import dev.zacsweers.metro.compiler.ClassIds
 import dev.zacsweers.metro.compiler.MemberNamingStrategy
 import dev.zacsweers.metro.compiler.MetroOptions
 import dev.zacsweers.metro.compiler.api.ir.MetroIrContributionExtension
+import dev.zacsweers.metro.compiler.compat.DeclarationFinder
+import dev.zacsweers.metro.compiler.compat.finderForBuiltinsCompat
 import dev.zacsweers.metro.compiler.diagnostics.render.DiagnosticRenderer
 import dev.zacsweers.metro.compiler.diagnostics.render.SourceFileCache
 import dev.zacsweers.metro.compiler.diagnostics.render.renderProfileFor
@@ -25,7 +27,6 @@ import java.util.concurrent.ForkJoinPool
 import kotlin.io.path.appendText
 import kotlin.io.path.createFile
 import kotlin.io.path.deleteIfExists
-import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
@@ -161,7 +162,7 @@ internal interface IrDependencyGraph {
   @Provides
   @SingleIn(IrScope::class)
   fun provideBuiltinsFinder(pluginContext: IrPluginContext): DeclarationFinder =
-    pluginContext.finderForBuiltins()
+    pluginContext.finderForBuiltinsCompat
 
   @Provides
   @SingleIn(IrScope::class)

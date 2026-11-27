@@ -12,7 +12,7 @@ fun DevKitPropertiesDsl<*>.config() {
   val singleVersion =
     project.providers.environmentVariable("METRO_CI_SINGLE_VERSION").getOrElse("").toBoolean()
   if (!singleVersion) {
-    cliVersions("2.3.20", betaAndRc = BetaAndRc.LATEST)
+    cliVersions("2.3.0", betaAndRc = BetaAndRc.LATEST)
     ideaVersions("261", includeRc = true, includeEap = true)
     useLatestBootstrap()
   }
@@ -21,5 +21,5 @@ fun DevKitPropertiesDsl<*>.config() {
 
   // The DevKit (correctly) identifies the version as 2.4.10 because Circuit uses it
   // But most our tests don't use it, so we set the version to the minimum here
-  companionLibrariesKotlinVersion.set(KotlinToolingVersion("2.3.20"))
+  companionLibrariesKotlinVersion.set(KotlinToolingVersion("2.3.0"))
 }

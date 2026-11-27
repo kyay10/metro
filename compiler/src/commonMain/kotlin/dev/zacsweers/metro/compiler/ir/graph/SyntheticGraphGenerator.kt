@@ -6,7 +6,6 @@ import dev.zacsweers.metro.compiler.MetroAnnotations
 import dev.zacsweers.metro.compiler.Origins
 import dev.zacsweers.metro.compiler.appendLineWithUnderlinedContent
 import dev.zacsweers.metro.compiler.asName
-import dev.zacsweers.metro.compiler.compat.annotationsCompat
 import dev.zacsweers.metro.compiler.compat.registerClassAsMetadataVisible
 import dev.zacsweers.metro.compiler.decapitalizeUS
 import dev.zacsweers.metro.compiler.diagnostics.DiagnosticSection
@@ -322,7 +321,7 @@ internal class SyntheticGraphGenerator(
           creatorFunction?.let {
             for (param in it.regularParameters) {
               addValueParameter(param.name, param.type).apply {
-                annotations = param.annotationsCompat
+                annotations = param.annotations
               }
             }
           }

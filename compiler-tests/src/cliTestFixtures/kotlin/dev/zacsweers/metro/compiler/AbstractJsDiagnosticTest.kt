@@ -4,8 +4,8 @@ package dev.zacsweers.metro.compiler
 
 import org.jetbrains.kotlin.compiler.plugin.devkit.libraryProviderCtor
 import org.jetbrains.kotlin.compiler.plugin.devkit.runners.DevKitTest
+import org.jetbrains.kotlin.compiler.plugin.devkit.runners.commonConfigurationForJsTestCompat
 import org.jetbrains.kotlin.compiler.plugin.devkit.useFailureSuppressorsCompat
-import org.jetbrains.kotlin.js.test.runners.commonConfigurationForJsTest
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor.SuppressionChecker
@@ -30,7 +30,7 @@ open class AbstractJsDiagnosticTest :
   DevKitTest(
     TargetBackend.JS_IR,
     {
-      commonConfigurationForJsTest()
+      commonConfigurationForJsTestCompat()
       configureFirParser(FirParser.LightTree)
       configurePlugin()
 

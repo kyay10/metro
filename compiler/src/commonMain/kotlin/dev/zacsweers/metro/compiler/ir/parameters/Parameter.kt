@@ -5,7 +5,6 @@ package dev.zacsweers.metro.compiler.ir.parameters
 import dev.drewhamilton.poko.Poko
 import dev.zacsweers.metro.compiler.NameAllocator
 import dev.zacsweers.metro.compiler.asName
-import dev.zacsweers.metro.compiler.compat.annotationsCompat
 import dev.zacsweers.metro.compiler.generatedContextParameterName
 import dev.zacsweers.metro.compiler.ir.IrContextualTypeKey
 import dev.zacsweers.metro.compiler.ir.IrMetroContext
@@ -262,7 +261,7 @@ internal fun IrValueParameter.toConstructorParameter(
 
   var isProvides = false
   var isIncludes = false
-  for (annotation in annotationsCompat) {
+  for (annotation in annotations) {
     val classId = annotation.symbol.owner.parentAsClass.classId
     when (classId) {
       in context.metroSymbols.classIds.providesAnnotations -> {

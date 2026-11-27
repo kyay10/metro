@@ -14,11 +14,13 @@ metroArtifact {
 kotlin {
   compilerOptions {
     optIn.add("org.jetbrains.kotlin.config.MessageCollectorAccess")
+    freeCompilerArgs.add("-Xexpect-actual-classes")
   }
 }
 
 pluginDevKit {
   versionHierarchy {
+    splitDev(2, 3, 20)
     splitDev(2, 4)
     split("2.4.0")
     splitDev(2, 4, 20)
@@ -26,13 +28,6 @@ pluginDevKit {
     splitDev(2, 5)
   }
 }
-
-// ignore tests provided by devkit
-tasks.generateTests { enabled = false }
-
-tasks.generateTestsCli { enabled = false }
-
-tasks.generateTestsIde { enabled = false }
 
 tasks.withType<Test> { failOnNoDiscoveredTests = false }
 

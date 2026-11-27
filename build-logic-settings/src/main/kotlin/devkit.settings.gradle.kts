@@ -10,7 +10,7 @@ dependencyResolutionManagement {
   repositories {
     mavenCentral()
     google()
-    maven("https://packages.jetbrains.team/maven/p/compiler-plugin-dev-kit/eap")
+    mavenLocal()
   }
 }
 

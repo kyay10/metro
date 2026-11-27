@@ -5,7 +5,7 @@ dependencyResolutionManagement {
     mavenCentral()
     google()
     gradlePluginPortal()
-    maven("https://packages.jetbrains.team/maven/p/compiler-plugin-dev-kit/eap")
+    mavenLocal()
   }
   versionCatalogs { maybeCreate("libs").apply { from(files("../gradle/libs.versions.toml")) } }
 }

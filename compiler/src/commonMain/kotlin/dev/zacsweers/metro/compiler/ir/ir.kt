@@ -8,7 +8,9 @@ import dev.zacsweers.metro.compiler.MetroOptions
 import dev.zacsweers.metro.compiler.NameAllocator
 import dev.zacsweers.metro.compiler.Origins
 import dev.zacsweers.metro.compiler.asName
-import dev.zacsweers.metro.compiler.compat.annotationsCompat
+import dev.zacsweers.metro.compiler.compat.DeclarationFinder
+import dev.zacsweers.metro.compiler.compat.finderForBuiltinsCompat
+import dev.zacsweers.metro.compiler.compat.finderForSourceCompat
 import dev.zacsweers.metro.compiler.compat.getAnnotationArgument
 import dev.zacsweers.metro.compiler.computeMetroDefault
 import dev.zacsweers.metro.compiler.exitProcessing
@@ -39,7 +41,6 @@ import java.io.File
 import java.util.Objects
 import kotlin.io.path.name
 import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
-import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.ir.createExtensionReceiver
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
@@ -2222,7 +2223,7 @@ internal fun patchQualifierAnnotation(
   // Remove any existing qualifier annotations
   val annotationsToRemove =
     parameter.annotationsAnnotatedWith(context.metroSymbols.classIds.qualifierAnnotations).toSet()
-  parameter.annotations = parameter.annotationsCompat - annotationsToRemove
+  parameter.annotations = parameter.annotations - annotationsToRemove
   // Add the correct qualifier if present
   correctQualifier?.let { parameter.annotations += it }
 }
@@ -2727,11 +2728,11 @@ internal fun <T : Any> IrPluginContext.withIrBuilder(
 }
 
 internal fun IrPluginContext.finderFor(from: IrDeclaration): DeclarationFinder {
-  return from.fileOrNull?.let { finderForSource(it) } ?: finderForBuiltins()
+  return from.fileOrNull?.let { finderForSourceCompat(it) } ?: finderForBuiltinsCompat
 }
 
 internal fun IrMetroContext.builtinsFinderCompat(): DeclarationFinder {
-  return finderForBuiltins()
+  return finderForBuiltinsCompat
 }
 
 context(context: IrMetroContext)
@@ -2875,3 +2876,10 @@ internal fun IrFunction.canBeInlined(): Boolean {
     else -> false
   }
 }
+
+internal val IrAnnotationContainer.annotationsCompat: List<IrAnnotation>
+  get() {
+    val annotations: List<IrConstructorCall> = annotations
+    @Suppress("UNCHECKED_CAST")
+    return annotations as List<IrAnnotation>
+  }

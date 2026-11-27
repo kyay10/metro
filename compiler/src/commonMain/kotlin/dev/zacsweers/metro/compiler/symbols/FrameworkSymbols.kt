@@ -3,8 +3,8 @@
 package dev.zacsweers.metro.compiler.symbols
 
 import dev.zacsweers.metro.compiler.asName
+import dev.zacsweers.metro.compiler.compat.DeclarationFinder
 import dev.zacsweers.metro.compiler.ir.requireSimpleFunction
-import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol

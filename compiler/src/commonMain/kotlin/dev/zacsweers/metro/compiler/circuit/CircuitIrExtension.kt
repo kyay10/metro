@@ -4,10 +4,11 @@ package dev.zacsweers.metro.compiler.circuit
 
 import dev.zacsweers.metro.compiler.ClassIds
 import dev.zacsweers.metro.compiler.Origins
-import dev.zacsweers.metro.compiler.compat.annotationsCompat
+import dev.zacsweers.metro.compiler.compat.finderForBuiltinsCompat
 import dev.zacsweers.metro.compiler.compat.registerClassAsMetadataVisible
 import dev.zacsweers.metro.compiler.expectAsOrNull
 import dev.zacsweers.metro.compiler.ir.abstractFunctions
+import dev.zacsweers.metro.compiler.ir.annotationsCompat
 import dev.zacsweers.metro.compiler.ir.buildAnnotation
 import dev.zacsweers.metro.compiler.ir.createIrBuilder
 import dev.zacsweers.metro.compiler.ir.finalizeFakeOverride
@@ -170,7 +171,7 @@ class CircuitIrExtension(
     // Circuit runs as a separate IR extension before Metro's main IR pipeline, so it cannot use
     // the DI-provided Symbols instance. Keep this local helper Circuit-focused and pass only the
     // Metro configuration bits this extension actually needs.
-    val symbols = CircuitSymbols.Ir(pluginContext.finderForBuiltins())
+    val symbols = CircuitSymbols.Ir(pluginContext.finderForBuiltinsCompat)
     val targetResolver =
       CircuitIrFactoryTargetResolver(
         pluginContext = pluginContext,
@@ -199,7 +200,7 @@ private class CircuitIrFactoryTargetResolver(
   private val qualifierAnnotations: Set<ClassId>,
 ) {
   private val builtinsFinder by lazy {
-    pluginContext.finderForBuiltins()
+    pluginContext.finderForBuiltinsCompat
   }
 
   fun resolve(
@@ -427,7 +428,7 @@ private class CircuitIrDeclarationGenerator(
   private val targetResolver: CircuitIrFactoryTargetResolver,
 ) {
   private val builtinsFinder by lazy {
-    pluginContext.finderForBuiltins()
+    pluginContext.finderForBuiltinsCompat
   }
 
   private val metadataDeclarationRegistrar: IrGeneratedDeclarationsRegistrar =
@@ -636,7 +637,7 @@ private class CircuitIrTransformer(
   private val targetResolver: CircuitIrFactoryTargetResolver,
 ) : IrElementTransformerVoid() {
   private val builtinsFinder by lazy {
-    pluginContext.finderForBuiltins()
+    pluginContext.finderForBuiltinsCompat
   }
 
   private val metadataDeclarationRegistrar: IrGeneratedDeclarationsRegistrar =

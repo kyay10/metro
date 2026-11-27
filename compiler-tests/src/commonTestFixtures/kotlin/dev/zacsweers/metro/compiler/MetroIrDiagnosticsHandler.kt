@@ -105,7 +105,7 @@ class MetroIrDiagnosticsHandler(testServices: TestServices) : AbstractIrHandler(
                 is KtDiagnosticWithSource -> it.textRanges
                 is KtDiagnosticWithoutSource -> listOf(it.firstRange)
               },
-            severity = it.severity.toCompilerMessageSeverity().toString().toLowerCaseAsciiOnly(),
+            severity = it.severity.compilerMessageSeverity.toString().toLowerCaseAsciiOnly(),
             message = it.renderMessage().let { m -> if (isRichMode) AnsiMarkup.escape(m) else m },
           )
         }

@@ -5,7 +5,6 @@ package dev.zacsweers.metro.compiler.ir
 import dev.zacsweers.metro.compiler.NameAllocator
 import dev.zacsweers.metro.compiler.Origins
 import dev.zacsweers.metro.compiler.asName
-import dev.zacsweers.metro.compiler.compat.annotationsCompat
 import dev.zacsweers.metro.compiler.compat.registerClassAsMetadataVisible
 import dev.zacsweers.metro.compiler.symbols.Symbols
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -130,7 +129,7 @@ internal fun IrClass.getOrCreateGraphImplClassShell(): IrClass {
             creatorFunction?.let {
               for (param in it.regularParameters) {
                 addValueParameter(param.name, param.type).apply {
-                  annotations = param.annotationsCompat
+                  annotations = param.annotations
                 }
               }
             }

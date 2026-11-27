@@ -3,6 +3,7 @@
 package dev.zacsweers.metro.compiler.compat
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
@@ -11,23 +12,28 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirEvaluatorResult
 import org.jetbrains.kotlin.fir.FirEvaluatorResult.CompileTimeException
-import org.jetbrains.kotlin.fir.FirEvaluatorResult.Evaluated
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.builder.FirFunctionBuilder
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.declarations.IrAnnotationContainer
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationWithName
+import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
-import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
+import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.util.KotlinLikeDumpOptions
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
@@ -46,6 +52,33 @@ public fun loadCompilerVersionStringOrNull(): String? {
 }
 
 @CompatApi(
+  since = "2.3.20-Beta2",
+  reason = CompatApi.Reason.COMPAT,
+  message =
+    "External repeatable annotations are not readable in IR until 2.3.20-Beta2. https://youtrack.jetbrains.com/issue/KT-83185",
+)
+public expect val supportsExternalRepeatableAnnotations: Boolean
+
+@CompatApi(
+  since = "2.3.20",
+  reason = CompatApi.Reason.COMPAT,
+  message =
+    """
+        IR doesn't support reporting source-less elements until 2.3.20.
+        Note that this is somewhat fluid across the 2.3.20 dev builds
+      """,
+)
+public expect val supportsSourcelessIrDiagnostics: Boolean
+
+@CompatApi(
+  since = "2.3.20",
+  reason = CompatApi.Reason.COMPAT,
+  message =
+    "2.3.20 introduced source-aware declaration finders that automatically record backend plugin lookups for incremental compilation",
+)
+public expect val supportsAutomaticDeclarationFinderTracking: Boolean
+
+@CompatApi(
   since = "2.4.0",
   reason = CompatApi.Reason.COMPAT,
   message = "2.4.0 invalidates incremental compilation when annotation arguments change",
@@ -58,18 +91,6 @@ public expect val supportsAnnotationArgumentInvalidation: Boolean
   message = "2.4.20-dev-6138 supports Metro's metadata-visible IR-generated classes",
 )
 public expect val supportsIrGeneratedClasses: Boolean
-
-@CompatApi(
-  since = "2.4.0",
-  reason = CompatApi.Reason.ABI_CHANGE,
-  message = "2.4 changed IrAnnotationContainer.annotations from IrConstructorCall to IrAnnotation",
-)
-public val IrAnnotationContainer.annotationsCompat: List<IrAnnotation>
-  get() {
-    val annotations: List<IrConstructorCall> = annotations
-    @Suppress("UNCHECKED_CAST")
-    return annotations as List<IrAnnotation>
-  }
 
 @CompatApi(
   since = "2.4.0",
@@ -174,9 +195,40 @@ public expect fun IrModuleFragment.createEmptyExternalPackageFragmentCompat(
 @CompatApi(
   since = "2.4.20-Beta2",
   reason = CompatApi.Reason.ABI_CHANGE,
-  message = "IrAnnotation arguments moved from getValueArgument(Name) to argumentMapping",
+  message = "IrConstructorCall arguments moved from getValueArgument(Name) to argumentMapping",
 )
-public expect fun IrAnnotation.getAnnotationArgument(name: Name): IrExpression?
+public expect fun IrConstructorCall.getAnnotationArgument(name: Name): IrExpression?
+
+public expect interface DeclarationFinder {
+  /**
+   * Returns a class associated with given [classId]. If there is a typealias with the [classId],
+   * this function returns its expansion.
+   *
+   * If you need to access a not-expanded typealias, use [findClassifier] instead.
+   */
+  public fun findClass(classId: ClassId): IrClassSymbol?
+
+  /** Returns a class or typealias associated with given [classId]. */
+  public fun findClassifier(classId: ClassId): IrSymbol?
+
+  /**
+   * Returns constructors of a class associated with given [classId]. If there is a typealias with
+   * the [classId], this function returns constructors of its expansion.
+   */
+  public fun findConstructors(classId: ClassId): Collection<IrConstructorSymbol>
+
+  /** Returns functions with given [callableId]. */
+  public fun findFunctions(callableId: CallableId): Collection<IrSimpleFunctionSymbol>
+
+  /** Returns properties with given [callableId]. */
+  public fun findProperties(callableId: CallableId): Collection<IrPropertySymbol>
+}
+
+public expect val IrPluginContext.finderForBuiltinsCompat: DeclarationFinder
+
+public expect fun IrPluginContext.finderForSourceCompat(fromFile: IrFile): DeclarationFinder
+
+public expect var FirFunctionBuilder.isLocalCompat: Boolean
 
 internal annotation class CompatApi(
   val since: String,

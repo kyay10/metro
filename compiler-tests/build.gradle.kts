@@ -13,6 +13,7 @@ pluginDevKit {
 
   versionHierarchy {
     split("2.4.20-Beta2")
+    splitDev(2, 3, 20)
   }
 
   // Configure the compiler-version-related test properties per registered devkit test suite, so

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package dev.zacsweers.metro.compiler.fir
 
+import dev.zacsweers.metro.compiler.compat.isLocalCompat
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import org.jetbrains.kotlin.descriptors.Modality
@@ -88,7 +89,7 @@ internal fun FirDeclarationGenerationExtension.generateMemberFunction(
     this.origin = origin
 
     // New in 2.3.20
-    isLocal = false
+    isLocalCompat = false
 
     // We don't assign a source here. Even using fakeElement() still sometimes results in
     // using mismatched offsets, regardless of the kind

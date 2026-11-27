@@ -6,7 +6,7 @@ import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.builder.buildResolvedQualifier
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.util.getValueArgument
 import org.jetbrains.kotlin.name.ClassId
@@ -35,7 +35,7 @@ public actual fun buildResolvedQualifierCompat(
 @CompatApi(
   since = "2.4.20-Beta2",
   reason = CompatApi.Reason.ABI_CHANGE,
-  message = "IrAnnotation arguments moved from getValueArgument(Name) to argumentMapping",
+  message = "IrConstructorCall arguments moved from getValueArgument(Name) to argumentMapping",
 )
-public actual fun IrAnnotation.getAnnotationArgument(name: Name): IrExpression? =
+public actual fun IrConstructorCall.getAnnotationArgument(name: Name): IrExpression? =
   getValueArgument(name)
